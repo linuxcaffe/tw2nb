@@ -28,10 +28,6 @@ if _os_timing.environ.get('TW_TIMING'):
 
 import os
 import sys
-from pathlib import Path
-from datetime import datetime
-import json
-import subprocess
 # ============================================================================
 # Locate tw2nb_lib (dev dir first, then installed location)
 # ============================================================================
@@ -48,26 +44,29 @@ except ValueError:
 debug_active = DEBUG_MODE == 1 or tw_debug_level >= 2
 
 def get_log_dir():
-    cwd = Path.cwd()
+    from pathlib import Path as _Path
+    cwd = _Path.cwd()
     if (cwd / '.git').exists():
         log_dir = cwd / 'logs' / 'debug'
     else:
-        log_dir = Path.home() / '.task' / 'logs' / 'debug'
+        log_dir = _Path.home() / '.task' / 'logs' / 'debug'
     log_dir.mkdir(parents=True, exist_ok=True)
     return log_dir
 
 if debug_active:
+    from pathlib import Path as _Path
+    from datetime import datetime as _datetime
     DEBUG_LOG_DIR = get_log_dir()
-    DEBUG_SESSION_ID = datetime.now().strftime("%Y%m%d_%H%M%S")
+    DEBUG_SESSION_ID = _datetime.now().strftime("%Y%m%d_%H%M%S")
     try:
-        script_name = Path(__file__).stem
+        script_name = _Path(__file__).stem
     except:
-        script_name = Path(sys.argv[0]).stem if sys.argv else "script"
+        script_name = _Path(sys.argv[0]).stem if sys.argv else "script"
     DEBUG_LOG_FILE = DEBUG_LOG_DIR / f"{script_name}_debug_{DEBUG_SESSION_ID}.log"
     
     def debug_log(message, level=1):
         if debug_active and tw_debug_level >= level:
-            timestamp = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+            timestamp = _datetime.now().strftime("%H:%M:%S.%f")[:-3]
             log_line = f"{timestamp} [DEBUG-{level}] {message}\n"
             with open(DEBUG_LOG_FILE, "a") as f:
                 f.write(log_line)
@@ -75,7 +74,7 @@ if debug_active:
     
     with open(DEBUG_LOG_FILE, "w") as f:
         f.write("=" * 70 + "\n")
-        f.write(f"Debug Session - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Debug Session - {_datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
         f.write(f"Script: {script_name}\n")
         f.write(f"TW_DEBUG Level: {tw_debug_level}\n")
         f.write("=" * 70 + "\n\n")
@@ -87,6 +86,22 @@ else:
 # ============================================================================
 # Original Code
 # ============================================================================
+
+# Only a task logged as completed (task log) is archived. Hand any other back as it came, before the
+# imports below (most of this hook's time).
+if __name__ == '__main__':
+    import io
+    _in = sys.stdin.read()
+    _new = _in.strip()
+    if _new.startswith('{') and '\n' not in _new and '"completed"' not in _new:
+        print(_new)
+        sys.exit(0)
+    sys.stdin = io.StringIO(_in)
+
+import json
+import subprocess
+from datetime import datetime
+from pathlib import Path
 
 _lib_dirs = [
     Path(__file__).parent,                  # dev: ~/dev/tw2nb/

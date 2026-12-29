@@ -100,7 +100,7 @@ if __name__ == '__main__':
 
 import json
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 _lib_dirs = [
@@ -146,7 +146,7 @@ def main() -> int:
     # Add nb breadcrumb annotation — committed with the task
     if note_ref:
         ann = {
-            'entry':       datetime.utcnow().strftime('%Y%m%dT%H%M%SZ'),
+            'entry':       datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'),
             'description': f'nb: {note_ref}',
         }
         task.setdefault('annotations', []).append(ann)

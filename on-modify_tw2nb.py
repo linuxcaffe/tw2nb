@@ -108,7 +108,7 @@ if __name__ == '__main__':
 import json
 import re
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -202,7 +202,7 @@ def main() -> int:
     # On completion, add nb breadcrumb annotation to the task
     if event == 'completed' and note_ref:
         ann = {
-            'entry':       datetime.utcnow().strftime('%Y%m%dT%H%M%SZ'),
+            'entry':       datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'),
             'description': f'nb: {note_ref}',
         }
         modified.setdefault('annotations', []).append(ann)
